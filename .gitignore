@@ -1,0 +1,6 @@
+_pycache_/
+node_modules/
+*.aux
+*.log
+*.pdf
+
