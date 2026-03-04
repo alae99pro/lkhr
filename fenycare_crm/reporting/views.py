@@ -7,7 +7,8 @@ from django.db.models import Sum, Count, Avg, Q
 from django.utils import timezone
 from datetime import timedelta
 import json
-
+import csv
+from django.http import HttpResponse
 from crm.models import Client, Prospect
 from supply_chain.models import Commande, Produit
 from marketing.models import Campagne, EmailEnvoye
@@ -26,7 +27,7 @@ def rapport_ventes(request):
     
     # Statistiques générales
     stats = {
-        'total_commandes': commandes.count(),
+        'total_commandes': commandes.filter(statut='livree').count(),
         'ca_total': commandes.filter(statut='livree').aggregate(
             Sum('montant_total')
         )['montant_total__sum'] or 0,
@@ -220,5 +221,127 @@ def rapport_stock(request):
 
 @login_required
 def export_data(request):
-    """Page d'export de données"""
-    return render(request, 'reporting/export_data.html')
+    """Page d'export de données et génération de CSV"""
+    type_export = request.GET.get('type')
+    
+    # Si pas de type défini, on affiche juste la page
+    if not type_export:
+        return render(request, 'reporting/export_data.html')
+        
+    periode = request.GET.get('periode', '30')
+    
+    # Préparation de la réponse HTTP pour le téléchargement CSV
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    prefix = f"export_{type_export}_{timezone.now().strftime('%Y%m%d_%H%M')}"
+    response['Content-Disposition'] = f'attachment; filename="{prefix}.csv"'
+    
+    # BOM pour que Excel reconnaisse l'UTF-8 directement
+    response.write('\ufeff'.encode('utf8'))
+    
+    writer = csv.writer(response, delimiter=';')
+    
+    # Gestion des périodes
+    jours = None
+    if periode != 'all':
+        try:
+            jours = int(periode)
+        except ValueError:
+            jours = 30
+            
+    date_debut = timezone.now() - timedelta(days=jours) if jours else None
+    
+    # --- EXPORT VENTES (Commandes) ---
+    if type_export == 'ventes':
+        commandes = Commande.objects.select_related('client').all()
+        if date_debut:
+            commandes = commandes.filter(date_commande__gte=date_debut)
+            
+        writer.writerow([
+            'Numéro', 'Date', 'Client', 'Statut', 
+            'Montant Produits', 'Frais Livraison', 'Montant Total', 
+            'Ville', 'Pays'
+        ])
+        for c in commandes:
+            writer.writerow([
+                c.numero_commande,
+                c.date_commande.strftime('%Y-%m-%d %H:%M'),
+                c.client.get_full_name(),
+                c.get_statut_display(),
+                c.montant_produits,
+                c.frais_livraison,
+                c.montant_total,
+                c.ville_livraison,
+                c.pays_livraison
+            ])
+            
+    # --- EXPORT CLIENTS ---
+    elif type_export == 'clients':
+        clients = Client.objects.all()
+        if date_debut:
+            clients = clients.filter(created_at__gte=date_debut)
+            
+        # Agrégation du CA total par client
+        clients = clients.annotate(total_depense=Sum('commandes__montant_total'))
+            
+        writer.writerow([
+            'Nom', 'Prénom', 'Email', 'Téléphone', 
+            'Type', 'Entreprise', 'Date Inscription', 'CA Total'
+        ])
+        for c in clients:
+            writer.writerow([
+                c.nom,
+                c.prenom,
+                c.email,
+                c.telephone,
+                c.get_type_client_display(),
+                c.entreprise,
+                c.created_at.strftime('%Y-%m-%d'),
+                c.total_depense or 0
+            ])
+            
+    # --- EXPORT MARKETING (Campagnes) ---
+    elif type_export == 'marketing':
+        campagnes = Campagne.objects.all()
+        if date_debut:
+            campagnes = campagnes.filter(created_at__gte=date_debut)
+            
+        writer.writerow([
+            'Nom', 'Type', 'Statut', 'Créée le', 
+            'Emails Envoyés', 'Ouverts', 'Clics', 'Conversions', 
+            'Taux Ouverture (%)', 'Taux Clic (%)'
+        ])
+        for c in campagnes:
+            writer.writerow([
+                c.nom,
+                c.get_type_campagne_display(),
+                c.get_statut_display(),
+                c.created_at.strftime('%Y-%m-%d'),
+                c.emails_envoyes,
+                c.emails_ouverts,
+                c.clics,
+                c.conversions,
+                round(c.taux_ouverture, 2),
+                round(c.taux_clic, 2)
+            ])
+            
+    # --- EXPORT STOCK (Produits) ---
+    elif type_export == 'stock':
+        produits = Produit.objects.all()
+        
+        writer.writerow([
+            'Référence', 'Nom', 'Prix Unitaire', 'Quantité en Stock', 
+            'Seuil Alerte', 'Statut', 'Stock Bas', 'Valeur Totale'
+        ])
+        for p in produits:
+            writer.writerow([
+                p.reference,
+                p.nom,
+                p.prix_unitaire,
+                p.quantite_stock,
+                p.seuil_alerte,
+                'Actif' if p.actif else 'Inactif',
+                'Oui' if p.stock_bas else 'Non',
+                p.valeur_stock
+            ])
+            
+    return response
