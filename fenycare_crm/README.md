@@ -262,26 +262,13 @@ Commentez `mysqlclient==2.2.1` dans requirements.txt et utilisez SQLite
 
 - Alae MOUADEN
 - Salaheddine SALIMI
-- Salaheddine AITOUAHMANE
+- Salaheddine AITOUAHMAN
 - Amjad DOURI
 - Bilal CHAOUI
 
 **Cliente:** Yassmina El Fenen
 **Encadrant:** M. Thierry Hamon
 
-## 📅 Sprint 3 - MVP
 
-Version : 1.0
-Date : Février 2026
-Statut : Prêt pour soutenance
 
-## 📞 Support
 
-Pour toute question :
-- Consultez la documentation Django : https://docs.djangoproject.com/
-- Vérifiez les logs dans la console
-- Utilisez l'admin Django pour déboguer
-
----
-
-**Bon courage pour votre soutenance ! 🎓**
