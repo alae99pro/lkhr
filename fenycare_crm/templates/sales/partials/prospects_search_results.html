@@ -1,0 +1,11 @@
+{% for prospect in prospects %}
+<div class="list-group-item list-group-item-action"
+     hx-on:click="document.getElementById('prospect-input').value='{{ prospect.pk }}'">
+  <div class="fw-semibold small">{{ prospect.nom_complet }}</div>
+  <div class="text-muted" style="font-size:0.75rem;">{{ prospect.email }} – {{ prospect.entreprise }}</div>
+</div>
+{% empty %}
+{% if q %}
+<div class="list-group-item text-muted small">Aucun résultat pour « {{ q }} »</div>
+{% endif %}
+{% endfor %}

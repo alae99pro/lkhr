@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Pipeline Commercial – FenyCare{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Pipeline Commercial</h1>
+    <a href="{% url 'sales:opportunite_create' %}" class="btn btn-primary">
+      <i class="bi bi-plus-lg"></i> Nouvelle opportunité
+    </a>
+  </div>
+
+  <!-- KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Pipeline total</div>
+          <div class="fs-4 fw-bold text-primary">{{ stats.total_pipeline|floatformat:0 }} €</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Gagnées ce mois</div>
+          <div class="fs-4 fw-bold text-success">{{ stats.gagnees_mois|floatformat:0 }} €</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Taux de conversion</div>
+          <div class="fs-4 fw-bold text-info">{{ stats.taux_conversion }} %</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">En retard</div>
+          <div class="fs-4 fw-bold text-danger">{{ stats.en_retard }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtre -->
+  <div class="mb-4">
+    <input type="text" name="q" class="form-control" style="max-width:400px;"
+           placeholder="Rechercher une opportunité..."
+           value="{{ q }}"
+           hx-get="{% url 'sales:pipeline' %}"
+           hx-trigger="keyup changed delay:400ms"
+           hx-target="#kanban-board"
+           hx-push-url="true">
+  </div>
+
+  <!-- Kanban -->
+  <div id="kanban-board" class="d-flex gap-3 overflow-auto pb-3">
+    {% for statut, colonne in colonnes.items %}
+    <div class="flex-shrink-0" style="width:280px;">
+      <div class="card border-0 bg-light h-100">
+        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+          <strong>{{ colonne.label }}</strong>
+          <span class="badge bg-secondary">{{ colonne.count }}</span>
+        </div>
+        <div class="card-body p-2">
+          <div class="text-muted small mb-2">{{ colonne.total|floatformat:0 }} €</div>
+          {% for opp in colonne.opportunites %}
+            {% include "sales/partials/kanban_card.html" with opp=opp %}
+          {% empty %}
+            <div class="text-center text-muted py-4 small">Aucune opportunité</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
