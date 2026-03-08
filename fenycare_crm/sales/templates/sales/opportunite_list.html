@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Opportunités – FenyCare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Opportunités</h1>
+    <a href="{% url 'sales:opportunite_create' %}" class="btn btn-primary">+ Nouvelle</a>
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-sm-5">
+      <input type="text" name="q" class="form-control" placeholder="Rechercher..." value="{{ q }}">
+    </div>
+    <div class="col-sm-4">
+      <select name="statut" class="form-select">
+        <option value="">Tous les statuts</option>
+        {% for val, label in statut_choices %}
+        <option value="{{ val }}" {% if statut == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-3">
+      <button type="submit" class="btn btn-outline-secondary w-100">Filtrer</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Titre</th>
+          <th>Prospect</th>
+          <th>Statut</th>
+          <th>Priorité</th>
+          <th class="text-end">Montant</th>
+          <th>Clôture prévue</th>
+          <th>Commercial</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for opp in opportunites %}
+        <tr>
+          <td><a href="{% url 'sales:opportunite_detail' opp.pk %}">{{ opp.titre }}</a></td>
+          <td>{{ opp.prospect.nom_complet }}</td>
+          <td>
+            <span class="badge bg-{% if opp.statut == 'gagnee' %}success{% elif opp.statut == 'perdue' %}danger{% else %}primary{% endif %}">
+              {{ opp.get_statut_display }}
+            </span>
+          </td>
+          <td>{{ opp.get_priorite_display }}</td>
+          <td class="text-end">{{ opp.montant_estime|floatformat:0 }} €</td>
+          <td class="{% if opp.est_en_retard %}text-danger fw-bold{% endif %}">
+            {{ opp.date_cloture_prevue|default:"–" }}
+          </td>
+          <td>{{ opp.commercial|default:"–" }}</td>
+          <td>
+            <a href="{% url 'sales:opportunite_edit' opp.pk %}" class="btn btn-sm btn-outline-secondary">✏️</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Aucune opportunité trouvée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

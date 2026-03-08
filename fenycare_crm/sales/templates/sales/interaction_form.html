@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Ajouter une interaction{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:600px;">
+  <h1 class="h3 mb-4">Ajouter une interaction</h1>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors|join:", " }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+          <a href="{% url 'sales:pipeline' %}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

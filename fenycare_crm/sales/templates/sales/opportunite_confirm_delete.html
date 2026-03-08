@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Supprimer l'opportunité{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:500px;">
+  <div class="card shadow-sm border-danger">
+    <div class="card-body text-center py-5">
+      <h2 class="h4 text-danger mb-3">Supprimer l'opportunité ?</h2>
+      <p class="text-muted mb-4">
+        Vous allez supprimer définitivement <strong>{{ opp.titre }}</strong>.<br>
+        Cette action est irréversible.
+      </p>
+      <form method="post" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger me-2">Oui, supprimer</button>
+        <a href="{% url 'sales:opportunite_detail' opp.pk %}" class="btn btn-outline-secondary">Annuler</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
