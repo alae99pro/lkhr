@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} un devis{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:800px;">
+  <h1 class="h3 mb-4">{{ action }} un devis</h1>
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">Informations générales</div>
+      <div class="card-body">
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors|join:", " }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">Lignes du devis</div>
+      <div class="card-body">
+        {{ formset.management_form }}
+        {% for ligne_form in formset %}
+        <div class="border rounded p-3 mb-3">
+          {% for field in ligne_form %}
+          {% if field.name != 'DELETE' and field.name != 'id' %}
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endif %}
+          {% endfor %}
+          {% if formset.can_delete %}
+          <div class="form-check mt-2">
+            {{ ligne_form.DELETE }}
+            <label class="form-check-label text-danger small">Supprimer cette ligne</label>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">{{ action }}</button>
+      <a href="{% url 'sales:devis_list' %}" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

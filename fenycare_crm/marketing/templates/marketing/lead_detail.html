@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Lead - {{ lead.nom_complet }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="{% url 'marketing:lead_list' %}">Leads</a></li>
+        <li class="breadcrumb-item active">{{ lead.nom_complet }}</li>
+      </ol>
+    </nav>
+    <h1 class="h3 mb-0">{{ lead.nom_complet }}</h1>
+  </div>
+  <div>
+    <a href="{% url 'marketing:lead_edit' lead.pk %}" class="btn btn-primary btn-sm">
+      <i class="fas fa-edit me-1"></i>Modifier
+    </a>
+    {% if lead.statut != 'converti' %}
+    <a href="{% url 'marketing:lead_convertir' lead.pk %}" class="btn btn-success btn-sm ms-2">
+      <i class="fas fa-exchange-alt me-1"></i>Convertir en contact
+    </a>
+    {% endif %}
+    <a href="{% url 'marketing:lead_delete' lead.pk %}" class="btn btn-outline-danger btn-sm ms-2">
+      <i class="fas fa-trash me-1"></i>Supprimer
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <!-- Carte identité -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body text-center py-4">
+        <div class="avatar-lg bg-primary text-white mx-auto mb-3">
+          {{ lead.prenom|first }}{{ lead.nom|first }}
+        </div>
+        <h5 class="mb-1">{{ lead.nom_complet }}</h5>
+        {% if lead.poste %}<div class="text-muted small">{{ lead.poste }}</div>{% endif %}
+        {% if lead.entreprise %}<div class="text-muted small">{{ lead.entreprise }}</div>{% endif %}
+        <div class="mt-2">
+          {% if lead.statut == 'nouveau' %}<span class="badge bg-primary">Nouveau</span>
+          {% elif lead.statut == 'contacte' %}<span class="badge bg-info">Contacté</span>
+          {% elif lead.statut == 'qualifie' %}<span class="badge bg-success">Qualifié</span>
+          {% elif lead.statut == 'converti' %}<span class="badge bg-dark">Converti</span>
+          {% elif lead.statut == 'non_qualifie' %}<span class="badge bg-secondary">Non qualifié</span>{% endif %}
+        </div>
+        <!-- Score -->
+        <div class="mt-3">
+          <div class="text-muted small mb-1">Score de qualification</div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="progress flex-grow-1" style="height:8px;">
+              <div class="progress-bar bg-{% if lead.score > 70 %}success{% elif lead.score > 40 %}warning{% else %}danger{% endif %}"
+                   style="width:{{ lead.score }}%"></div>
+            </div>
+            <span class="fw-bold">{{ lead.score }}/100</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact info -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-bold">Coordonnées</div>
+      <div class="card-body">
+        <div class="mb-2">
+          <i class="fas fa-envelope text-muted me-2"></i>
+          <a href="mailto:{{ lead.email }}">{{ lead.email }}</a>
+        </div>
+        {% if lead.telephone %}
+        <div class="mb-2">
+          <i class="fas fa-phone text-muted me-2"></i>{{ lead.telephone }}
+        </div>
+        {% endif %}
+        {% if lead.campagne %}
+        <div class="mb-2">
+          <i class="fas fa-bullhorn text-muted me-2"></i>
+          <a href="{% url 'marketing:campagne_detail' lead.campagne.pk %}">{{ lead.campagne.nom }}</a>
+        </div>
+        {% endif %}
+        <div class="mb-2">
+          <i class="fas fa-tag text-muted me-2"></i>{{ lead.get_source_display }}
+        </div>
+        {% if lead.assigne_a %}
+        <div class="mb-2">
+          <i class="fas fa-user text-muted me-2"></i>{{ lead.assigne_a.get_full_name|default:lead.assigne_a.username }}
+        </div>
+        {% endif %}
+        <hr>
+        <small class="text-muted">Créé le {{ lead.date_creation|date:"d/m/Y à H:i" }}</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    {% if lead.message %}
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold">Message</div>
+      <div class="card-body">{{ lead.message }}</div>
+    </div>
+    {% endif %}
+
+    {% if lead.notes %}
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold">Notes internes</div>
+      <div class="card-body">{{ lead.notes }}</div>
+    </div>
+    {% endif %}
+
+    {% if lead.converti_en_contact %}
+    <div class="card border-0 shadow-sm border-success">
+      <div class="card-body">
+        <i class="fas fa-check-circle text-success me-2"></i>
+        Ce lead a été converti en contact :
+        <a href="{% url 'marketing:contact_detail' lead.converti_en_contact.pk %}" class="fw-semibold">
+          {{ lead.converti_en_contact.nom_complet }}
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.avatar-lg {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: bold;
+}
+</style>
+{% endblock %}

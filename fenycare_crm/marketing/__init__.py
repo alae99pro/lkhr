@@ -1,1 +1,2 @@
+# Marketing module
 # Marketing application

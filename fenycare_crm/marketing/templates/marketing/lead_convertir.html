@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Convertir le lead{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm text-center p-4">
+      <i class="fas fa-exchange-alt fa-3x text-success mb-3"></i>
+      <h4>Convertir en contact ?</h4>
+      <p class="text-muted">
+        <strong>{{ lead.nom_complet }}</strong> sera ajouté à la base de contacts.
+        S'il existe déjà, son profil sera mis à jour.
+      </p>
+      <form method="post" class="d-flex gap-2 justify-content-center">
+        {% csrf_token %}
+        <a href="{% url 'marketing:lead_detail' lead.pk %}" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-success">
+          <i class="fas fa-check me-1"></i>Convertir
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

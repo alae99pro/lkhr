@@ -1,0 +1,36 @@
+<div class="card shadow-sm mb-2 {% if opp.est_en_retard %}border-danger{% endif %}" id="opp-{{ opp.pk }}">
+  <div class="card-body p-3">
+    <div class="d-flex justify-content-between align-items-start mb-1">
+      <a href="{% url 'sales:opportunite_detail' opp.pk %}"
+         class="fw-semibold text-decoration-none text-dark small">
+        {{ opp.titre|truncatechars:40 }}
+      </a>
+      <span class="badge ms-1
+        {% if opp.priorite == 'critique' %}bg-danger
+        {% elif opp.priorite == 'haute' %}bg-warning text-dark
+        {% else %}bg-light text-dark{% endif %}"
+        style="font-size:0.65rem;">
+        {{ opp.get_priorite_display }}
+      </span>
+    </div>
+    <div class="text-muted small mb-2">{{ opp.prospect.nom_complet }}</div>
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="fw-bold text-primary small">{{ opp.montant_estime|floatformat:0 }} ?</span>
+      <div class="d-flex align-items-center gap-1">
+        <div class="progress" style="width:50px;height:6px;" title="{{ opp.probabilite }}%">
+          <div class="progress-bar bg-success" style="width:50px "></div>
+        </div>
+        <span class="text-muted" style="font-size:0.65rem;">{{ opp.probabilite }}%</span>
+      </div>
+    </div>
+    {% if opp.date_cloture_prevue %}
+    <div class="mt-1 {% if opp.est_en_retard %}text-danger{% else %}text-muted{% endif %}"
+         style="font-size:0.7rem;">
+    {% if opp.date_cloture_prevue %}
+    <div class="mt-1 {% if opp.est_en_retard %}text-danger{% else %}text-muted{% endif %}"
+         style="font-size:0.7rem;">
+         {{ opp.date_cloture_prevue }}
+    </div>
+    {% endif %}
+  </div>
+</div>

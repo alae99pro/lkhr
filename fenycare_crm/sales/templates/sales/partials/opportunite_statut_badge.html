@@ -1,0 +1,3 @@
+<span id="statut-badge" class="badge bg-{% if opp.statut == 'gagnee' %}success{% elif opp.statut == 'perdue' %}danger{% else %}primary{% endif %} me-2">
+  {{ opp.get_statut_display }}
+</span>
