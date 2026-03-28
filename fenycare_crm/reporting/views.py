@@ -11,7 +11,6 @@ import csv
 from django.http import HttpResponse
 from crm.models import Client, Prospect
 from supply_chain.models import Commande, Produit
-from marketing.models import Campagne, EmailEnvoye
 
 
 @login_required

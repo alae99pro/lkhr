@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}{{ opp.nom }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'ventes:pipeline' %}">Pipeline</a></li>
+        <li class="breadcrumb-item active">{{ opp.nom }}</li>
+      </ol>
+    </nav>
+    <h4 class="fw-bold mb-0">{{ opp.nom }}
+      <span class="badge ms-2
+        {% if opp.statut == 'gagnee' %}bg-success
+        {% elif opp.statut == 'perdue' %}bg-danger
+        {% elif opp.statut == 'negociation' %}bg-warning text-dark
+        {% else %}bg-primary{% endif %}">
+        {{ opp.get_statut_display }}
+      </span>
+    </h4>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'ventes:opportunite_edit' opp.pk %}" class="btn btn-outline-secondary btn-sm">Modifier</a>
+    <a href="{% url 'ventes:devis_create' opp.pk %}" class="btn btn-primary btn-sm">+ Devis</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Infos principale -->
+  <div class="col-md-4">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header"><h6 class="mb-0">Informations</h6></div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted">Montant</td><td class="fw-bold">{{ opp.montant|floatformat:2 }} €</td></tr>
+          <tr><td class="text-muted">Probabilité</td><td>{{ opp.probabilite }} %</td></tr>
+          <tr><td class="text-muted">Pondéré</td><td>{{ opp.montant_pondere }} €</td></tr>
+          <tr><td class="text-muted">Clôture prévue</td><td>{{ opp.date_cloture|date:"d/m/Y"|default:"—" }}</td></tr>
+          <tr><td class="text-muted">Commercial</td><td>{{ opp.commercial|default:"—" }}</td></tr>
+          {% if opp.client %}
+          <tr><td class="text-muted">Client</td><td>{{ opp.client }}</td></tr>
+          {% elif opp.prospect %}
+          <tr><td class="text-muted">Prospect</td><td>{{ opp.prospect }}</td></tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+
+    <!-- Changer statut -->
+    {% if trans_form.fields.nouveau_statut.choices %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header"><h6 class="mb-0">Changer le statut</h6></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'ventes:opportunite_transition' opp.pk %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            {{ trans_form.nouveau_statut }}
+          </div>
+          <button type="submit" class="btn btn-sm btn-outline-primary w-100">Appliquer</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Supprimer -->
+    <div class="card border-danger shadow-sm">
+      <div class="card-body text-center">
+        <a href="{% url 'ventes:opportunite_delete' opp.pk %}" class="btn btn-sm btn-outline-danger">
+          Supprimer cette opportunité
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Devis & Interactions -->
+  <div class="col-md-8">
+    <!-- Devis -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Devis ({{ devis_list.count }})</h6>
+        <a href="{% url 'ventes:devis_create' opp.pk %}" class="btn btn-sm btn-outline-primary">+ Nouveau devis</a>
+      </div>
+      <div class="card-body p-0">
+        {% if devis_list %}
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Référence</th><th>Statut</th><th>Total TTC</th><th>Date</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for d in devis_list %}
+            <tr>
+              <td><a href="{% url 'ventes:devis_detail' d.pk %}">{{ d.reference }}</a></td>
+              <td>
+                <span class="badge
+                  {% if d.statut == 'accepte' %}bg-success
+                  {% elif d.statut == 'refuse' %}bg-danger
+                  {% elif d.statut == 'envoye' %}bg-primary
+                  {% elif d.statut == 'expire' %}bg-secondary
+                  {% else %}bg-light text-dark border{% endif %}">
+                  {{ d.get_statut_display }}
+                </span>
+              </td>
+              <td class="fw-bold">{{ d.total_ttc|floatformat:2 }} €</td>
+              <td>{{ d.date_emission|date:"d/m/Y" }}</td>
+              <td>
+                <a href="{% url 'ventes:devis_edit' d.pk %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted text-center py-3 mb-0">Aucun devis pour cette opportunité.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Interactions -->
+    <div class="card shadow-sm">
+      <div class="card-header"><h6 class="mb-0">Historique des interactions</h6></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'ventes:interaction_add' opp.pk %}" class="mb-4">
+          {% csrf_token %}
+          <div class="row g-2">
+            <div class="col-md-4">
+              <select name="type_interaction" class="form-select form-select-sm">
+                {% for val, label in inter_form.fields.type_interaction.choices %}
+                <option value="{{ val }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-8">
+              <input type="text" name="titre" placeholder="Titre de l'interaction" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-12">
+              <textarea name="description" rows="2" placeholder="Notes…" class="form-control form-control-sm"></textarea>
+            </div>
+            <div class="col-md-6">
+              <input type="datetime-local" name="date" class="form-control form-control-sm"
+                     value="{{ now|date:'Y-m-d' }}T{{ now|time:'H:i' }}">
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <button type="submit" class="btn btn-primary btn-sm w-100">Enregistrer l'interaction</button>
+            </div>
+          </div>
+        </form>
+
+        {% for inter in interactions %}
+        <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+          <div style="font-size:1.3rem">
+            {% if inter.type_interaction == 'appel' %}📞
+            {% elif inter.type_interaction == 'email' %}✉️
+            {% elif inter.type_interaction == 'reunion' %}🤝
+            {% elif inter.type_interaction == 'demonstration' %}💻
+            {% else %}📝{% endif %}
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-semibold">{{ inter.titre }}</div>
+            <div class="text-muted small">{{ inter.get_type_interaction_display }} · {{ inter.date|date:"d/m/Y H:i" }} · {{ inter.auteur|default:"Inconnu" }}</div>
+            {% if inter.description %}<div class="mt-1 small">{{ inter.description }}</div>{% endif %}
+          </div>
+          <form method="post" action="{% url 'ventes:interaction_delete' inter.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link text-danger p-0"
+                    onclick="return confirm('Supprimer cette interaction ?')">×</button>
+          </form>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center">Aucune interaction enregistrée.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

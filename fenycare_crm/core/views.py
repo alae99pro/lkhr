@@ -12,7 +12,7 @@ from datetime import timedelta
 
 from crm.models import Client, Prospect
 from supply_chain.models import Commande, Produit
-from marketing.models import Campagne
+#from marketing.models import Campagne
 
 
 def login_view(request):
@@ -77,8 +77,8 @@ def dashboard(request):
     ).count()
     
     # Statistiques marketing
-    campagnes_actives = Campagne.objects.filter(statut='active').count()
-    campagnes_30d = Campagne.objects.count()
+    campagnes_actives = 0
+    campagnes_30d = 0
     
     # Dernières activités
     dernieres_commandes = Commande.objects.select_related('client').order_by('-date_commande')[:5]

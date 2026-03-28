@@ -1,0 +1,1 @@
+# vide — fichier requis par Django

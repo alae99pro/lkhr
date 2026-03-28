@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .formset-row { background: #f8f9fa; border-radius: 6px; padding: .75rem; margin-bottom: .5rem; }
+  .total-preview { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'ventes:pipeline' %}">Pipeline</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ventes:opportunite_detail' opp.pk %}">{{ opp.nom }}</a></li>
+        <li class="breadcrumb-item active">{{ titre }}</li>
+      </ol>
+    </nav>
+
+    <form method="post" id="devis-form">
+      {% csrf_token %}
+      <div class="row g-4">
+        <!-- Paramètres du devis -->
+        <div class="col-md-4">
+          <div class="card shadow-sm">
+            <div class="card-header"><h6 class="mb-0">Paramètres</h6></div>
+            <div class="card-body">
+              {% for field in form %}
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Preview totaux -->
+          <div class="total-preview mt-3">
+            <table class="table table-sm table-borderless mb-0">
+              <tr><td class="text-muted">Sous-total HT</td><td class="text-end" id="preview-st">—</td></tr>
+              <tr><td class="text-muted">Remise</td><td class="text-end" id="preview-remise">—</td></tr>
+              <tr><td class="text-muted">Total HT</td><td class="text-end" id="preview-ht">—</td></tr>
+              <tr><td class="text-muted">TVA</td><td class="text-end" id="preview-tva">—</td></tr>
+              <tr class="fw-bold border-top"><td>Total TTC</td><td class="text-end" id="preview-ttc">—</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Lignes -->
+        <div class="col-md-8">
+          <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">Lignes du devis</h6>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="add-ligne">+ Ajouter une ligne</button>
+            </div>
+            <div class="card-body">
+              {{ formset.management_form }}
+              <div id="formset-container">
+                {% for ligne_form in formset %}
+                <div class="formset-row {% if ligne_form.DELETE.value %}d-none{% endif %}">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                      <label class="form-label small">Désignation</label>
+                      {{ ligne_form.designation }}
+                    </div>
+                    <div class="col-md-2">
+                      <label class="form-label small">Qté</label>
+                      {{ ligne_form.quantite }}
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small">Prix unitaire HT (€)</label>
+                      {{ ligne_form.prix_unitaire }}
+                    </div>
+                    <div class="col-md-2">
+                      <label class="form-label small">Total HT</label>
+                      <input type="text" class="form-control form-control-sm total-ligne" readonly>
+                    </div>
+                    {% if ligne_form.instance.pk %}
+                    <div class="col-12 text-end">
+                      <label class="text-danger small">
+                        {{ ligne_form.DELETE }} Supprimer cette ligne
+                      </label>
+                    </div>
+                    {% endif %}
+                    {{ ligne_form.id }}
+                    {{ ligne_form.ordre }}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Enregistrer le devis</button>
+            <a href="{% url 'ventes:opportunite_detail' opp.pk %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Ajout auto class Bootstrap
+  document.querySelectorAll('input:not([type=checkbox]):not([type=hidden]), select, textarea').forEach(el => {
+    const cls = el.tagName === 'SELECT' ? 'form-select form-select-sm' : 'form-control form-control-sm';
+    cls.split(' ').forEach(c => el.classList.add(c));
+  });
+
+  function recalc() {
+    let sousTotalHT = 0;
+    document.querySelectorAll('.formset-row:not(.d-none)').forEach(row => {
+      const qte   = parseFloat(row.querySelector('[name$="-quantite"]')?.value) || 0;
+      const prix  = parseFloat(row.querySelector('[name$="-prix_unitaire"]')?.value) || 0;
+      const total = qte * prix;
+      const out   = row.querySelector('.total-ligne');
+      if (out) out.value = total.toFixed(2) + ' €';
+      sousTotalHT += total;
+    });
+    const remisePct = parseFloat(document.querySelector('[name="remise"]')?.value) || 0;
+    const tvaPct    = parseFloat(document.querySelector('[name="taux_tva"]')?.value) || 20;
+    const remise    = sousTotalHT * remisePct / 100;
+    const totalHT   = sousTotalHT - remise;
+    const tva       = totalHT * tvaPct / 100;
+    const ttc       = totalHT + tva;
+    document.getElementById('preview-st').textContent    = sousTotalHT.toFixed(2) + ' €';
+    document.getElementById('preview-remise').textContent = '-' + remise.toFixed(2) + ' €';
+    document.getElementById('preview-ht').textContent    = totalHT.toFixed(2) + ' €';
+    document.getElementById('preview-tva').textContent   = tva.toFixed(2) + ' €';
+    document.getElementById('preview-ttc').textContent   = ttc.toFixed(2) + ' €';
+  }
+
+  document.getElementById('devis-form').addEventListener('input', recalc);
+  recalc();
+
+  // Ajout dynamique de ligne
+  const totalForms = document.querySelector('[name="lignes-TOTAL_FORMS"]');
+  document.getElementById('add-ligne').addEventListener('click', () => {
+    const container  = document.getElementById('formset-container');
+    const idx        = parseInt(totalForms.value);
+    const template   = container.querySelector('.formset-row').cloneNode(true);
+    template.querySelectorAll('input, select, textarea').forEach(el => {
+      el.name  = el.name.replace(/-\d+-/, `-${idx}-`);
+      el.id    = el.id.replace(/-\d+-/, `-${idx}-`);
+      if (el.classList.contains('total-ligne')) { el.value = ''; return; }
+      el.value = '';
+    });
+    container.appendChild(template);
+    totalForms.value = idx + 1;
+  });
+</script>
+{% endblock %}

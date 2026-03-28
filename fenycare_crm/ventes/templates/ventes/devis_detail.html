@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ devis.reference }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'ventes:pipeline' %}">Pipeline</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ventes:opportunite_detail' devis.opportunite.pk %}">{{ devis.opportunite.nom }}</a></li>
+        <li class="breadcrumb-item active">{{ devis.reference }}</li>
+      </ol>
+    </nav>
+    <h4 class="fw-bold mb-0">Devis {{ devis.reference }}
+      <span class="badge ms-2
+        {% if devis.statut == 'accepte' %}bg-success
+        {% elif devis.statut == 'refuse' %}bg-danger
+        {% elif devis.statut == 'envoye' %}bg-primary
+        {% elif devis.statut == 'expire' %}bg-secondary
+        {% else %}bg-light text-dark border{% endif %}">
+        {{ devis.get_statut_display }}
+      </span>
+    </h4>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'ventes:devis_edit' devis.pk %}" class="btn btn-outline-secondary btn-sm">Modifier</a>
+    <a href="{% url 'ventes:devis_delete' devis.pk %}" class="btn btn-outline-danger btn-sm">Supprimer</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-header"><h6 class="mb-0">Lignes du devis</h6></div>
+      <table class="table mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Désignation</th>
+            <th class="text-end">Qté</th>
+            <th class="text-end">Prix unitaire HT</th>
+            <th class="text-end">Total HT</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ligne in devis.lignes.all %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ ligne.designation }}</div>
+              {% if ligne.description %}<div class="text-muted small">{{ ligne.description }}</div>{% endif %}
+            </td>
+            <td class="text-end">{{ ligne.quantite }}</td>
+            <td class="text-end">{{ ligne.prix_unitaire|floatformat:2 }} €</td>
+            <td class="text-end fw-bold">{{ ligne.total_ht|floatformat:2 }} €</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-muted text-center py-3">Aucune ligne.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-header"><h6 class="mb-0">Récapitulatif</h6></div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted">Sous-total HT</td><td class="text-end">{{ devis.sous_total_ht|floatformat:2 }} €</td></tr>
+          <tr><td class="text-muted">Remise ({{ devis.remise }} %)</td><td class="text-end text-danger">- {{ devis.montant_remise|floatformat:2 }} €</td></tr>
+          <tr><td class="text-muted">Total HT</td><td class="text-end">{{ devis.total_ht|floatformat:2 }} €</td></tr>
+          <tr><td class="text-muted">TVA ({{ devis.taux_tva }} %)</td><td class="text-end">{{ devis.montant_tva|floatformat:2 }} €</td></tr>
+          <tr class="fw-bold fs-5 border-top">
+            <td>Total TTC</td>
+            <td class="text-end text-success">{{ devis.total_ttc|floatformat:2 }} €</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted">Émis le</td><td>{{ devis.date_emission|date:"d/m/Y" }}</td></tr>
+          <tr><td class="text-muted">Valide jusqu'au</td><td>{{ devis.date_validite|date:"d/m/Y"|default:"—" }}</td></tr>
+          <tr><td class="text-muted">Créé par</td><td>{{ devis.cree_par|default:"—" }}</td></tr>
+          {% if devis.notes %}
+          <tr><td class="text-muted">Notes</td><td>{{ devis.notes }}</td></tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

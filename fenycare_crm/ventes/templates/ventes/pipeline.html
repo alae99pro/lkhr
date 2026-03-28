@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Pipeline commercial{% endblock %}
+
+{% block extra_css %}
+<style>
+  .kanban-board{display:flex;gap:1rem;overflow-x:auto;padding-bottom:1rem;align-items:flex-start}
+  .kanban-col{min-width:220px;flex:1;background:#f8f9fa;border-radius:8px;padding:.75rem}
+  .kanban-col-header{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6c757d;margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center}
+  .k-count{background:#e9ecef;border-radius:10px;padding:1px 7px;font-size:.7rem}
+  .kanban-card{background:#fff;border:1px solid #e9ecef;border-radius:6px;padding:.75rem;margin-bottom:.5rem;cursor:pointer;transition:box-shadow .15s;text-decoration:none;display:block;color:inherit}
+  .kanban-card:hover{box-shadow:0 3px 10px rgba(0,0,0,.08);text-decoration:none;color:inherit}
+  .kcard-title{font-size:.88rem;font-weight:600;margin-bottom:.25rem}
+  .kcard-meta{font-size:.75rem;color:#6c757d}
+  .kcard-amount{font-size:.85rem;font-weight:600;color:#198754}
+  .badge-retard{background:#fff3cd;color:#664d03;font-size:.68rem;border-radius:4px;padding:1px 5px;margin-left:4px}
+  .stat-card{background:#fff;border:1px solid #e9ecef;border-radius:8px;padding:1rem 1.25rem}
+  .stat-val{font-size:1.4rem;font-weight:700}
+  .stat-lbl{font-size:.75rem;color:#6c757d;margin-top:.1rem}
+  .col-gagnee .kanban-col{background:#f0fdf4}
+  .col-perdue .kanban-col{background:#fef2f2}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-0 fw-bold">Pipeline commercial</h4>
+    <p class="text-muted mb-0" style="font-size:.85rem">Vue Kanban des opportunités</p>
+  </div>
+  <a href="{% url 'ventes:opportunite_create' %}" class="btn btn-primary btn-sm">
+    + Nouvelle opportunité
+  </a>
+</div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-val">{{ stats.total_pipeline|floatformat:0 }} €</div>
+      <div class="stat-lbl">Total pipeline</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-val text-success">{{ stats.ca_gagne_mois|floatformat:0 }} €</div>
+      <div class="stat-lbl">CA gagné ce mois</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-val">{{ stats.taux_conversion }} %</div>
+      <div class="stat-lbl">Taux de conversion</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-val {% if stats.en_retard %}text-danger{% endif %}">{{ stats.en_retard }}</div>
+      <div class="stat-lbl">Opportunités en retard</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recherche -->
+<form method="get" class="mb-3">
+  <div class="input-group input-group-sm" style="max-width:360px">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher une opportunité…">
+    <button class="btn btn-outline-secondary" type="submit">Chercher</button>
+    {% if q %}<a href="{% url 'ventes:pipeline' %}" class="btn btn-outline-secondary">×</a>{% endif %}
+  </div>
+</form>
+
+<!-- Kanban -->
+<div class="kanban-board">
+  {% for code, col in colonnes.items %}
+  <div class="{% if code == 'gagnee' %}col-gagnee{% elif code == 'perdue' %}col-perdue{% endif %}">
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        {{ col.label }}
+        <span class="k-count">{{ col.opportunites.count }}</span>
+      </div>
+      {% for opp in col.opportunites %}
+      <a href="{% url 'ventes:opportunite_detail' opp.pk %}" class="kanban-card">
+        <div class="kcard-title">
+          {{ opp.nom }}
+          {% if opp.est_en_retard %}<span class="badge-retard">Retard</span>{% endif %}
+        </div>
+        <div class="kcard-meta">
+          {% if opp.client %}{{ opp.client.nom }}{% elif opp.prospect %}{{ opp.prospect.nom }}{% endif %}
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <span class="kcard-amount">{{ opp.montant|floatformat:0 }} €</span>
+          <span class="kcard-meta">{{ opp.probabilite }} %</span>
+        </div>
+        {% if opp.date_cloture %}
+        <div class="kcard-meta mt-1">📅 {{ opp.date_cloture|date:"d/m/Y" }}</div>
+        {% endif %}
+      </a>
+      {% empty %}
+      <p class="text-muted" style="font-size:.78rem;text-align:center;padding:.5rem 0">Aucune</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

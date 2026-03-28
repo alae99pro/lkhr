@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+  .kanban-board   { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; }
+  .kanban-col     { min-width: 220px; flex: 1; background: #f8f9fa; border-radius: 8px; padding: .75rem; }
+  .kanban-col h6  { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; margin-bottom: .75rem; }
+  .kanban-card    { background: #fff; border: 1px solid #e9ecef; border-radius: 6px; padding: .75rem; margin-bottom: .5rem; cursor: pointer; transition: box-shadow .15s; }
+  .kanban-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .badge-retard   { background: #fff3cd; color: #856404; font-size: .7rem; border-radius: 4px; padding: 1px 6px; }
+  .stat-card      { background: #fff; border: 1px solid #e9ecef; border-radius: 8px; padding: 1rem 1.25rem; }
+  .stat-card .val { font-size: 1.5rem; font-weight: 600; }
+  .stat-card .lbl { font-size: .78rem; color: #6c757d; }
+</style>
+{% endblock %}

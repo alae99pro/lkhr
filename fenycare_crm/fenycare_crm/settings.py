@@ -25,7 +25,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
+    'django.contrib.humanize',
     # Third party apps
     'rest_framework',
     'crispy_forms',
@@ -35,7 +35,7 @@ INSTALLED_APPS = [
     # Local apps
     'core',
     'crm',
-    'marketing',
+    'ventes', 
     'supply_chain',
     'reporting',
 ]
