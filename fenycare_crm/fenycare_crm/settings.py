@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     
     # Local apps
     'core',
+    'marketing',
     'crm',
     'ventes', 
     'supply_chain',

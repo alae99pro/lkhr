@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Segments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0"><i class="fas fa-layer-group me-2 text-info"></i>Segments</h1>
+  <a href="{% url 'marketing:segment_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Nouveau segment</a>
+</div>
+<div class="row g-3">
+  {% for seg in segments %}
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h6 class="fw-bold mb-1">
+            <a href="{% url 'marketing:segment_detail' seg.pk %}" class="text-decoration-none text-dark">{{ seg.nom }}</a>
+          </h6>
+          <span class="badge bg-primary">{{ seg.nb_contacts }} contacts</span>
+        </div>
+        {% if seg.description %}<p class="text-muted small mb-2">{{ seg.description|truncatechars:80 }}</p>{% endif %}
+        <div class="d-flex gap-2 mt-2">
+          <a href="{% url 'marketing:segment_edit' seg.pk %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-edit"></i></a>
+          <a href="{% url 'marketing:segment_delete' seg.pk %}" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5 text-muted">
+    <i class="fas fa-layer-group fa-3x mb-3 opacity-25 d-block"></i>
+    Aucun segment. <a href="{% url 'marketing:segment_create' %}">Créer le premier</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

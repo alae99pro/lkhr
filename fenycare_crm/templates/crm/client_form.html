@@ -55,7 +55,7 @@
             <div class="card-header bg-white">
                 <h5 class="card-title mb-0">Informations du Client</h5>
             </div>
-            <form method="post" novalidate>
+            <form method="post" action="{% url 'client_create' %}" novalidate>
                 {% csrf_token %}
 
                 <div class="card-body">
@@ -207,6 +207,7 @@
                                 {% endif %}
                             </div>
                             <div class="col-md-8">
+                            <div>
                                 <label for="{{ form.ville.id_for_label }}" class="form-label">
                                     {{ form.ville.label }}
                                 </label>
@@ -216,6 +217,20 @@
                                         {{ form.ville.errors.0 }}
                                     </div>
                                 {% endif %}
+                            </div>
+                            <div>
+                                
+                                <label for="{{ form.pays.id_for_label }}" class="form-label">
+                                    {{ form.pays.label }}
+                                </label>
+                                {{ form.pays }}
+                                {% if form.pays.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.pays.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            
+                            </div>
                             </div>
                         </div>
                     </div>

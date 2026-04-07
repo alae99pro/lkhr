@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Produits - Supply Chain{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <!-- En-tête -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-0"><i class="bi bi-box-seam me-2"></i>Produits</h1>
+      <p class="text-muted mb-0">Gestion du catalogue produits et des stocks</p>
+    </div>
+    <a href="{% url 'produit_create' %}" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i> Nouveau produit
+    </a>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold text-primary">{{ stats.total }}</div>
+          <div class="text-muted small">Total produits</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold text-success">{{ stats.actifs }}</div>
+          <div class="text-muted small">Actifs</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold text-danger">{{ stats.stock_bas }}</div>
+          <div class="text-muted small">Stock bas</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body">
+          <div class="fs-2 fw-bold text-info">{{ stats.valeur_totale|floatformat:2 }} €</div>
+          <div class="text-muted small">Valeur stock</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+          <label class="form-label small text-muted">Recherche</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="search" class="form-control" placeholder="Nom, référence, description..." value="{{ search }}">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" name="stock_bas" id="stock_bas" value="1" {% if stock_bas_filter %}checked{% endif %}>
+            <label class="form-check-label" for="stock_bas">
+              <i class="bi bi-exclamation-triangle text-warning me-1"></i> Stock bas uniquement
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-fill">Filtrer</button>
+          <a href="{% url 'produit_list' %}" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tableau -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Produit</th>
+              <th>Référence</th>
+              <th class="text-end">Prix vente</th>
+              <th class="text-end">Prix achat</th>
+              <th class="text-center">Stock</th>
+              <th class="text-center">Statut</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for produit in produits %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if produit.image %}
+                    <img src="{{ produit.image.url }}" width="36" height="36" class="rounded object-fit-cover" alt="{{ produit.nom }}">
+                  {% else %}
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+                      <i class="bi bi-box text-secondary"></i>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <div class="fw-semibold">{{ produit.nom }}</div>
+                    {% if produit.description %}
+                    <div class="text-muted small text-truncate" style="max-width:200px;">{{ produit.description }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td><code>{{ produit.reference }}</code></td>
+              <td class="text-end">{{ produit.prix_unitaire }} €</td>
+              <td class="text-end">{{ produit.prix_achat|default:"-" }}{% if produit.prix_achat %} €{% endif %}</td>
+              <td class="text-center">
+                {% if produit.stock_bas %}
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                    <i class="bi bi-exclamation-triangle me-1"></i>{{ produit.quantite_stock }}
+                  </span>
+                {% else %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    {{ produit.quantite_stock }}
+                  </span>
+                {% endif %}
+                <div class="text-muted" style="font-size:0.7rem;">seuil: {{ produit.seuil_alerte }}</div>
+              </td>
+              <td class="text-center">
+                {% if produit.actif %}
+                  <span class="badge bg-success">Actif</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactif</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'produit_detail' produit.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'produit_edit' produit.pk %}" class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="bi bi-box-seam fs-2 d-block mb-2"></i>
+                Aucun produit trouvé.
+                <a href="{% url 'produit_create' %}">Créer le premier produit</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if produits.has_other_pages %}
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <span class="text-muted small">Page {{ produits.number }} / {{ produits.paginator.num_pages }}</span>
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if produits.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ produits.previous_page_number }}&search={{ search }}{% if stock_bas_filter %}&stock_bas=1{% endif %}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          {% endif %}
+          {% if produits.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ produits.next_page_number }}&search={{ search }}{% if stock_bas_filter %}&stock_bas=1{% endif %}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

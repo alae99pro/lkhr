@@ -218,6 +218,7 @@
                         </h6>
                         <div class="row">
                             <div class="col-md-6">
+                                <div>
                                 <label for="{{ form.montant_estime.id_for_label }}" class="form-label">
                                     {{ form.montant_estime.label }}
                                 </label>
@@ -230,6 +231,22 @@
                                         {{ form.montant_estime.errors.0 }}
                                     </div>
                                 {% endif %}
+                                </div>
+                                <div>
+                                <label for="{{ form.probabilite.id_for_label }}" class="form-label">
+                                    {{ form.probabilite.label }}
+                                </label>
+                                <div class="input-group">
+                                    {{ form.probabilite }}
+                                    
+                                </div>
+                                {% if form.probabilite.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.probabilite.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                </div>
+                                
                             </div>
                             <div class="col-md-6">
                                 <label for="{{ form.statut.id_for_label }}" class="form-label required-field">

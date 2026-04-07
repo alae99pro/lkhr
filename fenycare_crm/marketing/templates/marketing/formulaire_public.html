@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ formulaire.nom }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+    .card { border-radius: 16px; }
+  </style>
+</head>
+<body class="d-flex align-items-center py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card border-0 shadow-lg">
+          <div class="card-body p-5">
+            {% if succes %}
+            <div class="text-center py-4">
+              <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+              <h3 class="fw-bold">Merci !</h3>
+              <p class="text-muted">Votre demande a bien été reçue. Nous vous contacterons bientôt.</p>
+            </div>
+            {% else %}
+            <h3 class="fw-bold mb-1">{{ formulaire.nom }}</h3>
+            {% if formulaire.description %}
+            <p class="text-muted mb-4">{{ formulaire.description }}</p>
+            {% else %}
+            <div class="mb-4"></div>
+            {% endif %}
+            <form method="post">
+              {% csrf_token %}
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Prénom *</label>
+                  {{ form.prenom }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Nom *</label>
+                  {{ form.nom }}
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Email *</label>
+                  {{ form.email }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Téléphone</label>
+                  {{ form.telephone }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Entreprise</label>
+                  {{ form.entreprise }}
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Message</label>
+                  {{ form.message }}
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 mt-4 py-2">
+                <i class="fas fa-paper-plane me-2"></i>Envoyer ma demande
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        <div class="text-center mt-3 text-white opacity-75 small">Propulsé par FenyCare CRM</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

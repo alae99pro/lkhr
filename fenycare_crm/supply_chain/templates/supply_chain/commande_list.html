@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Commandes - Supply Chain{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <!-- En-tête -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-0"><i class="bi bi-bag-check me-2"></i>Commandes</h1>
+      <p class="text-muted mb-0">Suivi et gestion des commandes clients</p>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body py-3">
+          <div class="fs-4 fw-bold">{{ stats.total }}</div>
+          <div class="text-muted small">Total</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body py-3">
+          <div class="fs-4 fw-bold text-warning">{{ stats.en_attente }}</div>
+          <div class="text-muted small">En attente</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body py-3">
+          <div class="fs-4 fw-bold text-info">{{ stats.en_preparation }}</div>
+          <div class="text-muted small">En préparation</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body py-3">
+          <div class="fs-4 fw-bold text-primary">{{ stats.expediees }}</div>
+          <div class="text-muted small">Expédiées</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body py-3">
+          <div class="fs-4 fw-bold text-success">{{ stats.livrees }}</div>
+          <div class="text-muted small">Livrées</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body py-3">
+          <div class="fs-4 fw-bold text-success">{{ stats.ca_total|floatformat:0 }} €</div>
+          <div class="text-muted small">CA livré</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres rapides par statut -->
+  <div class="mb-3 d-flex flex-wrap gap-2">
+    <a href="{% url 'commande_list' %}{% if search %}?search={{ search }}{% endif %}"
+       class="btn btn-sm {% if not statut %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+      Tous
+    </a>
+    {% for val, label in commandes.object_list.0.STATUT_CHOICES|default:"" %}{% endfor %}
+    <a href="?statut=en_attente{% if search %}&search={{ search }}{% endif %}"
+       class="btn btn-sm {% if statut == 'en_attente' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+      En attente
+    </a>
+    <a href="?statut=en_preparation{% if search %}&search={{ search }}{% endif %}"
+       class="btn btn-sm {% if statut == 'en_preparation' %}btn-info{% else %}btn-outline-info{% endif %}">
+      En préparation
+    </a>
+    <a href="?statut=expediee{% if search %}&search={{ search }}{% endif %}"
+       class="btn btn-sm {% if statut == 'expediee' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+      Expédiées
+    </a>
+    <a href="?statut=livree{% if search %}&search={{ search }}{% endif %}"
+       class="btn btn-sm {% if statut == 'livree' %}btn-success{% else %}btn-outline-success{% endif %}">
+      Livrées
+    </a>
+    <a href="?statut=annulee{% if search %}&search={{ search }}{% endif %}"
+       class="btn btn-sm {% if statut == 'annulee' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+      Annulées
+    </a>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-2">
+      <form method="get" class="d-flex gap-2">
+        {% if statut %}<input type="hidden" name="statut" value="{{ statut }}">{% endif %}
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" name="search" class="form-control" placeholder="N° commande, client, email..." value="{{ search }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Chercher</button>
+        {% if search %}<a href="?{% if statut %}statut={{ statut }}{% endif %}" class="btn btn-outline-secondary">✕</a>{% endif %}
+      </form>
+    </div>
+  </div>
+
+  <!-- Tableau des commandes -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>N° Commande</th>
+              <th>Client</th>
+              <th>Date</th>
+              <th class="text-center">Statut</th>
+              <th>Ville</th>
+              <th>Transporteur</th>
+              <th class="text-end">Total</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for commande in commandes %}
+            <tr>
+              <td>
+                <a href="{% url 'commande_detail' commande.pk %}" class="fw-semibold text-decoration-none">
+                  {{ commande.numero_commande }}
+                </a>
+                {% if commande.shopify_id %}
+                <span class="badge bg-light text-muted border ms-1" title="Shopify">
+                  <i class="bi bi-shop"></i>
+                </span>
+                {% endif %}
+              </td>
+              <td>{{ commande.client }}</td>
+              <td class="text-nowrap">{{ commande.date_commande|date:"d/m/Y" }}</td>
+              <td class="text-center">
+                {% with s=commande.statut %}
+                  {% if s == 'en_attente' %}<span class="badge bg-warning text-dark">En attente</span>
+                  {% elif s == 'en_preparation' %}<span class="badge bg-info text-dark">En préparation</span>
+                  {% elif s == 'expediee' %}<span class="badge bg-primary">Expédiée</span>
+                  {% elif s == 'livree' %}<span class="badge bg-success">Livrée</span>
+                  {% elif s == 'annulee' %}<span class="badge bg-danger">Annulée</span>
+                  {% endif %}
+                {% endwith %}
+              </td>
+              <td>{{ commande.ville_livraison }}, {{ commande.pays_livraison }}</td>
+              <td>{{ commande.transporteur|default:"—" }}</td>
+              <td class="text-end fw-semibold">{{ commande.montant_total }} €</td>
+              <td class="text-end">
+                <a href="{% url 'commande_detail' commande.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                <i class="bi bi-bag-x fs-2 d-block mb-2"></i>
+                Aucune commande trouvée.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if commandes.has_other_pages %}
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <span class="text-muted small">Page {{ commandes.number }} / {{ commandes.paginator.num_pages }}</span>
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if commandes.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ commandes.previous_page_number }}{% if statut %}&statut={{ statut }}{% endif %}{% if search %}&search={{ search }}{% endif %}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          {% endif %}
+          {% if commandes.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ commandes.next_page_number }}{% if statut %}&statut={{ statut }}{% endif %}{% if search %}&search={{ search }}{% endif %}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

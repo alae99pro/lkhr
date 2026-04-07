@@ -71,9 +71,10 @@ def client_detail(request, pk):
 @login_required
 def client_create(request):
     """Créer un nouveau client"""
+  
     if request.method == 'POST':
         form = ClientForm(request.POST)
-        if form.is_valid():
+        if form.is_valid(): 
             client = form.save(commit=False)
             client.created_by = request.user
             client.save()
@@ -166,6 +167,7 @@ def prospect_create(request):
     """Créer un nouveau prospect"""
     if request.method == 'POST':
         form = ProspectForm(request.POST)
+        print(form.errors)
         if form.is_valid():
             prospect = form.save()
             messages.success(request, f'Prospect {prospect.get_full_name()} créé avec succès')

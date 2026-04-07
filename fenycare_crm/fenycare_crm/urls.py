@@ -11,7 +11,7 @@ urlpatterns = [
     path('', include('core.urls')),
     path('crm/', include('crm.urls')),
     path('ventes/',  include('ventes.urls', namespace='ventes')),
-    #path('marketing/', include('marketing.urls')),
+    path('marketing/', include('marketing.urls')),
     path('supply-chain/', include('supply_chain.urls')),
     path('reporting/', include('reporting.urls')),
     path('api/', include('fenycare_crm.api_urls')),

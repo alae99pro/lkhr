@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Alertes Stock - Supply Chain{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <!-- En-tête -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-0">
+        <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Alertes Stock
+      </h1>
+      <p class="text-muted mb-0">Produits dont le stock est sous le seuil d'alerte</p>
+    </div>
+    <a href="{% url 'produit_list' %}?stock_bas=1" class="btn btn-outline-warning">
+      <i class="bi bi-boxes me-1"></i>Voir tous les stocks bas
+    </a>
+  </div>
+
+  {% if alertes %}
+
+  <!-- Compteur -->
+  <div class="alert alert-warning d-flex align-items-center gap-2 mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+    <div>
+      <strong>{{ alertes|length }} alerte{{ alertes|length|pluralize }}</strong> non résolue{{ alertes|length|pluralize }} — Réapprovisionnement recommandé.
+    </div>
+  </div>
+
+  <!-- Tableau des alertes -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Produit</th>
+              <th>Référence</th>
+              <th class="text-center">Stock actuel</th>
+              <th class="text-center">Seuil alerte</th>
+              <th class="text-center">Écart</th>
+              <th>Date alerte</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for alerte in alertes %}
+            <tr class="{% if alerte.quantite_actuelle == 0 %}table-danger{% else %}table-warning{% endif %}">
+              <td>
+                <div class="fw-semibold">{{ alerte.produit.nom }}</div>
+                {% if alerte.quantite_actuelle == 0 %}
+                <span class="badge bg-danger">Rupture de stock</span>
+                {% endif %}
+              </td>
+              <td><code>{{ alerte.produit.reference }}</code></td>
+              <td class="text-center">
+                <span class="badge {% if alerte.quantite_actuelle == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %} fs-6">
+                  {{ alerte.quantite_actuelle }}
+                </span>
+              </td>
+              <td class="text-center text-muted">{{ alerte.seuil }}</td>
+              <td class="text-center">
+                <span class="text-danger fw-semibold">
+                  -{{ alerte.seuil|add:"-"  }}{{ alerte.quantite_actuelle }}
+                </span>
+              </td>
+              <td class="text-nowrap">{{ alerte.created_at|date:"d/m/Y H:i" }}</td>
+              <td class="text-end">
+                <a href="{% url 'produit_detail' alerte.produit.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye me-1"></i>Produit
+                </a>
+                <a href="{% url 'produit_edit' alerte.produit.pk %}" class="btn btn-sm btn-warning">
+                  <i class="bi bi-plus-lg me-1"></i>Réapprovisionner
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+
+  <!-- Aucune alerte -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-3"></i>
+      <h5 class="fw-semibold">Aucune alerte de stock active</h5>
+      <p class="text-muted mb-3">Tous les produits ont un niveau de stock suffisant.</p>
+      <a href="{% url 'produit_list' %}" class="btn btn-outline-primary">
+        <i class="bi bi-box-seam me-1"></i>Voir tous les produits
+      </a>
+    </div>
+  </div>
+
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -55,7 +55,16 @@
                             <li><a class="dropdown-item" href="{% url 'alerte_stock_list' %}">Alertes Stock</a></li>
                         </ul>
                     </li>
-                   
+                   <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-megaphone"></i> Marketing
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'campagne_list' %}">Campagnes</a></li>
+                            <li><a class="dropdown-item" href="{% url 'email_list' %}">Emails</a></li>
+                            <li><a class="dropdown-item" href="{% url 'sequence_list' %}">Séquences</a></li>
+                        </ul>
+                    </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-graph-up"></i> Reporting

@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} un produit - Supply Chain{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+
+  <!-- Fil d'ariane -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'produit_list' %}">Produits</a></li>
+      {% if produit %}
+      <li class="breadcrumb-item"><a href="{% url 'produit_detail' produit.pk %}">{{ produit.nom }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item active">{{ action }}</li>
+    </ol>
+  </nav>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent">
+      <h5 class="mb-0">
+        <i class="bi bi-box-seam me-2"></i>{{ action }} un produit
+      </h5>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <!-- Infos générales -->
+        <h6 class="text-muted text-uppercase fw-semibold small mb-3 mt-2">
+          <i class="bi bi-card-text me-1"></i>Informations générales
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <label class="form-label">Nom <span class="text-danger">*</span></label>
+            {{ form.nom }}
+            {% if form.nom.errors %}<div class="text-danger small mt-1">{{ form.nom.errors }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Référence <span class="text-danger">*</span></label>
+            {{ form.reference }}
+            {% if form.reference.errors %}<div class="text-danger small mt-1">{{ form.reference.errors }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors }}</div>{% endif %}
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Prix -->
+        <h6 class="text-muted text-uppercase fw-semibold small mb-3">
+          <i class="bi bi-tag me-1"></i>Prix
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Prix de vente (€) <span class="text-danger">*</span></label>
+            {{ form.prix_unitaire }}
+            {% if form.prix_unitaire.errors %}<div class="text-danger small mt-1">{{ form.prix_unitaire.errors }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Prix d'achat (€)</label>
+            {{ form.prix_achat }}
+            {% if form.prix_achat.errors %}<div class="text-danger small mt-1">{{ form.prix_achat.errors }}</div>{% endif %}
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Stock -->
+        <h6 class="text-muted text-uppercase fw-semibold small mb-3">
+          <i class="bi bi-boxes me-1"></i>Stock
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Quantité en stock <span class="text-danger">*</span></label>
+            {{ form.quantite_stock }}
+            {% if form.quantite_stock.errors %}<div class="text-danger small mt-1">{{ form.quantite_stock.errors }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Seuil d'alerte</label>
+            {{ form.seuil_alerte }}
+            <div class="form-text">Une alerte sera déclenchée si le stock descend sous ce seuil.</div>
+            {% if form.seuil_alerte.errors %}<div class="text-danger small mt-1">{{ form.seuil_alerte.errors }}</div>{% endif %}
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Image & Statut -->
+        <h6 class="text-muted text-uppercase fw-semibold small mb-3">
+          <i class="bi bi-image me-1"></i>Image & Statut
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <label class="form-label">Image du produit</label>
+            {{ form.image }}
+            {% if produit and produit.image %}
+            <div class="mt-2">
+              <img src="{{ produit.image.url }}" height="60" class="rounded" alt="Image actuelle">
+              <span class="text-muted small ms-2">Image actuelle</span>
+            </div>
+            {% endif %}
+            {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors }}</div>{% endif %}
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check form-switch">
+              {{ form.actif }}
+              <label class="form-check-label ms-2" for="{{ form.actif.id_for_label }}">Produit actif</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+          {% if produit %}
+          <a href="{% url 'produit_detail' produit.pk %}" class="btn btn-outline-secondary">Annuler</a>
+          {% else %}
+          <a href="{% url 'produit_list' %}" class="btn btn-outline-secondary">Annuler</a>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1"></i>{{ action }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
